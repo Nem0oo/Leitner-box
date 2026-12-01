@@ -21,10 +21,19 @@ interface Pending<T> {
 export interface SessionQueue<T extends { id: number }> {
   main: T[];
   learning: Pending<T>[];
+  /** The card on screen. Time passing never replaces it, only an answer does. */
+  shown: T | null;
 }
 
 export function createQueue<T extends { id: number }>(cards: T[]): SessionQueue<T> {
-  return { main: [...cards], learning: [] };
+  return { main: [...cards], learning: [], shown: null };
+}
+
+/** Pick the card to show when none is on screen; otherwise the queue is returned as is. */
+export function showNext<T extends { id: number }>(q: SessionQueue<T>, now: number): SessionQueue<T> {
+  if (q.shown) return q;
+  const shown = currentCard(q, now);
+  return shown ? { ...q, shown } : q;
 }
 
 export function currentCard<T extends { id: number }>(q: SessionQueue<T>, now: number): T | null {
@@ -48,7 +57,7 @@ export function afterAnswer<T extends { id: number }>(
     learning.push({ card, due: newState.due_at });
     learning.sort((x, y) => x.due - y.due);
   }
-  return { main, learning };
+  return { main, learning, shown: null };
 }
 
 export function remainingCount<T extends { id: number }>(q: SessionQueue<T>): number {

@@ -191,6 +191,40 @@ textarea {
   color: white;
 }
 
+.deck-actions,
+.deck-manage-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.deck-actions .btn {
+  padding-inline: 0.5rem;
+}
+
+.deck-manage-actions .btn {
+  font-size: 0.85rem;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.deck-manage {
+  grid-column: 1 / -1;
+}
+
+.deck-manage summary {
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.deck-manage:not([open]) {
+  margin-bottom: -0.6rem;
+}
+
 .box-filter {
   display: flex;
   gap: 0.4rem;

@@ -19,3 +19,7 @@ CLAUDE.local.md
 .claude/
 CLAUDE-SECURITY-*/
 docs/plans/
+
+# Données d'import
+/import/
+*.zip

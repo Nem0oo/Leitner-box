@@ -78,21 +78,24 @@ export default function DeckDetail() {
 
   return (
     <Layout title={deck?.name ?? "Deck"}>
-      <div className="card-panel">
-        <div className="row">
-          <button className="btn secondary" onClick={() => navigate(`/cards/new?deck=${id}`)}>
-            + Ajouter une carte
-          </button>
-          <button className="btn" onClick={() => navigate(`/review/${id}`)}>
-            Réviser ce deck
-          </button>
-          <button className="btn secondary" onClick={restartDeck}>
-            Remettre à zéro
-          </button>
-          <button className="btn fail" onClick={removeDeck}>
-            Supprimer le deck
-          </button>
-        </div>
+      <div className="card-panel deck-actions">
+        <button className="btn" onClick={() => navigate(`/review/${id}`)}>
+          Réviser
+        </button>
+        <button className="btn secondary" onClick={() => navigate(`/cards/new?deck=${id}`)}>
+          + Ajouter
+        </button>
+        <details className="deck-manage">
+          <summary>Gérer le deck</summary>
+          <div className="deck-manage-actions">
+            <button className="btn secondary" onClick={restartDeck}>
+              Remettre à zéro
+            </button>
+            <button className="btn fail" onClick={removeDeck}>
+              Supprimer
+            </button>
+          </div>
+        </details>
       </div>
 
       <div className="box-filter">

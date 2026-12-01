@@ -5,7 +5,7 @@ import { Layout } from "../components/Layout";
 import { cardAudio } from "../lib/cardAudioPlayer";
 import { useDirection } from "../lib/direction";
 import { type DueCard, getDueCards, recordReview } from "../lib/review";
-import { type SessionQueue, afterAnswer, createQueue, currentCard, remainingCount } from "../lib/session";
+import { type SessionQueue, afterAnswer, createQueue, remainingCount, showNext } from "../lib/session";
 import { playSound } from "../lib/sound";
 import { RATINGS, RATING_LABELS, type ReviewRating, STATE_LABELS, formatInterval, previewIntervals } from "../lib/srs";
 
@@ -18,23 +18,22 @@ export default function ReviewSession() {
   const [total, setTotal] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [counts, setCounts] = useState<Record<ReviewRating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
-  const [, setTick] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     getDueCards(deckId ? Number(deckId) : undefined, direction).then((cards) => {
-      setQueue(createQueue(cards));
+      setQueue(showNext(createQueue(cards), nowSeconds()));
       setTotal(cards.length);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const card = queue ? currentCard(queue, nowSeconds()) : null;
+  const card = queue?.shown ?? null;
 
-  // A re-injected card may only become due later: re-render until it does.
+  // A re-injected card may only become due later: look for one until it does.
   useEffect(() => {
     if (!queue || card || remainingCount(queue) === 0) return;
-    const timer = setInterval(() => setTick((t) => t + 1), 15_000);
+    const timer = setInterval(() => setQueue((q) => q && showNext(q, nowSeconds())), 15_000);
     return () => clearInterval(timer);
   }, [queue, card]);
 
@@ -61,7 +60,8 @@ export default function ReviewSession() {
     setCounts((c) => ({ ...c, [rating]: c[rating] + 1 }));
     setFlipped(false);
     const answered = newState ? { ...card, state: newState } : card;
-    setQueue(afterAnswer(queue, answered, answered.state, nowSeconds()));
+    const now = nowSeconds();
+    setQueue(showNext(afterAnswer(queue, answered, answered.state, now), now));
   }
 
   if (queue === null) {
@@ -108,7 +108,9 @@ export default function ReviewSession() {
       <p className="muted" style={{ textAlign: "center" }}>
         {card.deck_name} · {STATE_LABELS[card.state.state]}
       </p>
+      {/* Keyed per showing: a new card starts on its front, without the flip-back animation revealing its answer. */}
       <Card3D
+        key={`${card.id}-${answered}`}
         frontText={frontText}
         frontMedia={frontMedia}
         backText={backText}
