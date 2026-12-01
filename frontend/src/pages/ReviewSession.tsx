@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Card3D } from "../components/Card3D";
 import { Layout } from "../components/Layout";
+import { cardAudio } from "../lib/cardAudioPlayer";
 import { useDirection } from "../lib/direction";
 import { type DueCard, getDueCards, recordReview } from "../lib/review";
 import { type SessionQueue, afterAnswer, createQueue, currentCard, remainingCount } from "../lib/session";
@@ -36,6 +37,17 @@ export default function ReviewSession() {
     const timer = setInterval(() => setTick((t) => t + 1), 15_000);
     return () => clearInterval(timer);
   }, [queue, card]);
+
+  // Play the audio of the visible face when a card is shown or flipped. The
+  // answer count tells apart two showings of the same card in a row.
+  const answered = RATINGS.reduce((sum, r) => sum + counts[r], 0);
+  const onRecto = (direction === "recto_to_verso") !== flipped;
+  useEffect(() => {
+    if (!card) return;
+    cardAudio.play(onRecto ? card.recto_media : card.verso_media);
+    return () => cardAudio.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card?.id, answered, onRecto]);
 
   function handleFlip() {
     setFlipped((f) => !f);

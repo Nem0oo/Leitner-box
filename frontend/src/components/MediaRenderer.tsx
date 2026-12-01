@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "../lib/api";
-import { db } from "../lib/db";
+import { cardAudio } from "../lib/cardAudioPlayer";
+import { loadMediaBlob } from "../lib/media";
 
 function MediaItem({ hash }: { hash: string }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -11,8 +11,7 @@ function MediaItem({ hash }: { hash: string }) {
     let cancelled = false;
 
     (async () => {
-      const cached = await db.blobs.get(hash);
-      const blob = cached ? cached.blob : await fetch(api.mediaUrl(hash)).then((r) => (r.ok ? r.blob() : null));
+      const blob = await loadMediaBlob(hash).catch(() => null);
       if (!blob || cancelled) return;
       objectUrl = URL.createObjectURL(blob);
       setUrl(objectUrl);
@@ -27,7 +26,11 @@ function MediaItem({ hash }: { hash: string }) {
 
   if (!url) return null;
   if (mime.startsWith("image/")) return <img src={url} alt="" className="card-media" />;
-  if (mime.startsWith("audio/")) return <audio src={url} controls className="card-media" />;
+  // Using the player must neither flip the card nor overlap the automatic playback.
+  if (mime.startsWith("audio/"))
+    return (
+      <audio src={url} controls className="card-media" onClick={(e) => e.stopPropagation()} onPlay={() => cardAudio.stop()} />
+    );
   if (mime.startsWith("video/")) return <video src={url} controls className="card-media" />;
   return null;
 }
