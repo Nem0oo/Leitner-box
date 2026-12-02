@@ -87,6 +87,9 @@ def _insert_event(db: Session, payload: schemas.ReviewEventCreate) -> models.Rev
         timestamp=payload.timestamp or time.time(),
     )
     db.add(event)
+    # Arrival time, not review time: a device pulling since its last sync gets
+    # the new state, even for a review made offline earlier.
+    card.last_modified = time.time()
     return event
 
 

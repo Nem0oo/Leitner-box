@@ -78,6 +78,14 @@ class LeitnerDB extends Dexie {
       .upgrade(async (tx) => {
         await tx.table("kv").put({ key: FULL_PULL_KEY, value: "1" });
       });
+    // v4: a review marks its card as changed on the server. Flag a one-time
+    // full pull so the cache also gets the cards reviewed on another device
+    // before that.
+    this.version(4)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx.table("kv").put({ key: FULL_PULL_KEY, value: "1" });
+      });
   }
 }
 

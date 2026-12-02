@@ -115,3 +115,29 @@ def test_sync_pull_includes_the_deck_of_every_changed_card(client):
     body = client.get("/api/sync/pull", params={"since": checkpoint}).json()
     assert [d["id"] for d in body["decks"]] == [deck["id"]]  # a client missing the deck still gets it
     assert other["id"] not in [d["id"] for d in body["decks"]]
+
+
+def test_sync_pull_returns_cards_reviewed_on_another_device(client):
+    deck = _create_deck(client)
+    card = _create_card(client, deck["id"])
+    checkpoint = client.get("/api/sync/pull").json()["server_time"]
+
+    # Rated offline before the checkpoint, pushed after it.
+    review = {"id": "pc-1", "card_id": card["id"], "direction": "recto_to_verso",
+              "result": "good", "timestamp": checkpoint - 60}
+    client.post("/api/review/events/batch", json={"events": [review]})
+
+    body = client.get("/api/sync/pull", params={"since": checkpoint}).json()
+    assert [c["id"] for c in body["cards"]] == [card["id"]]
+    assert body["cards"][0]["recto_to_verso"]["state"] == "learning"
+
+
+def test_sync_pull_skips_a_review_already_recorded(client):
+    deck = _create_deck(client)
+    card = _create_card(client, deck["id"])
+    review = {"id": "pc-1", "card_id": card["id"], "direction": "recto_to_verso", "result": "good"}
+    client.post("/api/review/events/batch", json={"events": [review]})
+    checkpoint = client.get("/api/sync/pull").json()["server_time"]
+
+    client.post("/api/review/events/batch", json={"events": [review]})
+    assert client.get("/api/sync/pull", params={"since": checkpoint}).json()["cards"] == []
