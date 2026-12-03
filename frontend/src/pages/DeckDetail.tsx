@@ -85,6 +85,9 @@ export default function DeckDetail() {
         <button className="btn secondary" onClick={() => navigate(`/cards/new?deck=${id}`)}>
           + Ajouter
         </button>
+        <button className="btn secondary deck-practice" onClick={() => navigate(`/practice/${id}`)}>
+          Entraînement libre
+        </button>
         <details className="deck-manage">
           <summary>Gérer le deck</summary>
           <div className="deck-manage-actions">

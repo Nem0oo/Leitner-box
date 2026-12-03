@@ -208,7 +208,8 @@ textarea {
   white-space: nowrap;
 }
 
-.deck-manage {
+.deck-manage,
+.deck-practice {
   grid-column: 1 / -1;
 }
 
